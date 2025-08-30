@@ -1,0 +1,122 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum UserRole {
+  USER
+  ADMIN
+  DOCTOR
+}
+
+
+model User {
+  id         Int      @id @default(autoincrement())
+  first_name String
+  last_name  String
+  age        Int
+  phone      String   @unique
+  email      String   @unique
+  password   String
+  role       UserRole @default(USER)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+model Hospital {
+  id               Int      @id @default(autoincrement())
+  name             String
+  address          String
+  phone            String   @unique
+  email            String   @unique
+  established_year Int
+  created_at       DateTime @default(now())
+  updated_at       DateTime @updatedAt
+
+  // Relations
+  patients    Patient[]
+  doctors     Doctor[]
+  departments Department[]
+}
+
+model Patient {
+  id          Int      @id @default(autoincrement())
+  first_name  String
+  last_name   String
+  age         Int
+  birth_date  DateTime
+  gender      String
+  phone       String   @unique
+  email       String   @unique
+  address     String
+  hospital_id Int
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  // Relations
+  hospital     Hospital      @relation(fields: [hospital_id], references: [id])
+  appointments Appointment[]
+}
+
+model Doctor {
+  id          Int      @id @default(autoincrement())
+  first_name  String
+  last_name   String
+  specialty   String
+  phone       String   @unique
+  email       String   @unique
+  hospital_id Int
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  // Relations
+  hospital     Hospital      @relation(fields: [hospital_id], references: [id])
+  appointments Appointment[]
+}
+
+model Department {
+  id          Int      @id @default(autoincrement())
+  name        String
+  floor       Int
+  hospital_id Int
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  // Relations
+  hospital     Hospital      @relation(fields: [hospital_id], references: [id])
+  appointments Appointment[]
+}
+
+model Appointment {
+  id            Int      @id @default(autoincrement())
+  patient_id    Int
+  doctor_id     Int
+  department_id Int
+  scheduled_at  DateTime
+  status        String
+  notes         String? // Optional qiling
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  // Relations
+  patient    Patient    @relation(fields: [patient_id], references: [id])
+  doctor     Doctor     @relation(fields: [doctor_id], references: [id])
+  department Department @relation(fields: [department_id], references: [id])
+}
